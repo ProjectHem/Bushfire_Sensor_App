@@ -11,15 +11,23 @@ let sensors = [
 app.use(express.static('public'));
 
 app.get('/api/sensors', (req, res) => {
-  sensors = sensors.map(sensor => ({
-    ...sensor,
-    temperature: +(sensor.temperature + (Math.random() * 2 - 1)).toFixed(1),
-    humidity: +(sensor.humidity + (Math.random() * 3 - 1.5)).toFixed(1),
-    windSpeed: +(sensor.windSpeed + (Math.random() * 2 - 1)).toFixed(1),
-  }));
-  res.json(sensors);
+  try {
+    sensors = sensors.map(sensor => ({
+      ...sensor,
+      temperature: +(sensor.temperature + (Math.random() * 2 - 1)).toFixed(1),
+      humidity: +(sensor.humidity + (Math.random() * 3 - 1.5)).toFixed(1),
+      windSpeed: +(sensor.windSpeed + (Math.random() * 2 - 1)).toFixed(1),
+      thermalRadiation: +(Math.random() * 100).toFixed(1),
+      pressure: +(1013 + (Math.random() * 10 - 5)).toFixed(1)
+    }));
+    res.setHeader('Content-Type', 'application/json');
+    res.json(sensors);
+  } catch (error) {
+    console.error('Error in /api/sensors:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
-app.listen(port, () => {
+app.listen(port, '0.0.0.0', () => {
   console.log(`Server running on port ${port}`);
 });
