@@ -10,6 +10,9 @@ let sensors = [
 
 app.use(express.static('public'));
 
+
+
+
 app.get('/api/sensors', (req, res) => {
   sensors = sensors.map(sensor => ({
     ...sensor,

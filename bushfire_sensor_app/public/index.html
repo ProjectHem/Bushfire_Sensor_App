@@ -66,7 +66,8 @@
               const alertsDiv = document.getElementById('alerts');
               const highTempSensors = sensors.filter(s => s.temperature > ALERT_TEMPERATURE);
               if (highTempSensors.length > 0) {
-                alertsDiv.innerHTML = ⚠ Alert! High temperature detected at sensor(s): ${highTempSensors.map(s => s.id).join(', ')};
+                alertsDiv.innerHTML = `⚠ Alert! High temperature detected at sensor(s): ${highTempSensors.map(s => s.id).join(', ')}`;
+
               } else {
                 alertsDiv.innerHTML = 'No alerts. All sensors are within safe temperature limits.';
               }
