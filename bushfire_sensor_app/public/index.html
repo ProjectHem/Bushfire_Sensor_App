@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bushfire Sensor Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    h1 { color: #c0392b; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+    tr.alert { background-color: #f8d7da; }
+    #alerts { margin-top: 20px; color: #c0392b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Bushfire Wireless Sensor Network Dashboard</h1>
+  <table id="sensorTable">
+    <thead>
+      <tr>
+        <th>Sensor ID</th>
+        <th>Temperature (°C)</th>
+        <th>Humidity (%)</th>
+        <th>Wind Speed (km/h)</th>
+        <th>Location (Lat, Lon)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div id="alerts"></div>
+
+  <script>
+    const ALERT_TEMPERATURE = 45;
+
+    async function fetchSensorData() {
+      try {
+        const response = await fetch('/api/sensors');
+        const sensors = await response.json();
+        updateTable(sensors);
+        checkAlerts(sensors);
+      } catch (error) {
+        console.error('Failed to fetch sensor data', error);
+      }
+    }
+
+    function updateTable(sensors) {
+      const tbody = document.querySelector('#sensorTable tbody');
+      tbody.innerHTML = '';
+      sensors.forEach(sensor => {
+        const row = document.createElement('tr');
+        if (sensor.temperature > ALERT_TEMPERATURE) {
+          row.classList.add('alert');
+        }
+        row.innerHTML = `
+          <td>${sensor.id}</td>
+          <td>${sensor.temperature.toFixed(1)}</td>
+          <td>${sensor.humidity.toFixed(1)}</td>
+          <td>${sensor.windSpeed.toFixed(1)}</td>
+          <td>${sensor.latitude.toFixed(4)}, ${sensor.longitude.toFixed(4)}</td>
+        `;
+        tbody.appendChild(row);
+             });
+            }
+
+            function checkAlerts(sensors) {
+              const alertsDiv = document.getElementById('alerts');
+              const highTempSensors = sensors.filter(s => s.temperature > ALERT_TEMPERATURE);
+              if (highTempSensors.length > 0) {
+                alertsDiv.innerHTML = ⚠ Alert! High temperature detected at sensor(s): ${highTempSensors.map(s => s.id).join(', ')};
+              } else {
+                alertsDiv.innerHTML = 'No alerts. All sensors are within safe temperature limits.';
+              }
+            }
+
+            setInterval(fetchSensorData, 5000);
+            fetchSensorData();
+          </script>
+        </body>
+        </html>
